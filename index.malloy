@@ -1,0 +1,23 @@
+// Dummy in-memory DuckDB model for testing.
+source: dummy is duckdb.sql("""
+  SELECT * FROM (VALUES
+    (1, 'alice', 'east',  10.50, DATE '2026-01-15'),
+    (2, 'bob',   'west',  22.00, DATE '2026-01-17'),
+    (3, 'carol', 'east',   7.25, DATE '2026-02-03'),
+    (4, 'dave',  'north', 41.75, DATE '2026-02-11'),
+    (5, 'erin',  'west',  15.00, DATE '2026-03-02')
+  ) AS t(id, name, region, amount, order_date)
+""") extend {
+  measure:
+    row_count is count()
+    total_amount is amount.sum()
+    avg_amount is amount.avg()
+
+  view: by_region is {
+    group_by: region
+    aggregate: row_count, total_amount
+    order_by: total_amount desc
+  }
+}
+
+export { dummy }
